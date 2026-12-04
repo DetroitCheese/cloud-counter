@@ -300,6 +300,147 @@
       .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .actions #reset { grid-column: 1 / -1; }
     }
+    .view-picker {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-right: auto;
+      margin-left: 24px;
+      padding: 3px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .view-choice {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .view-choice .icon { width: 15px; height: 15px; }
+    .view-choice[aria-pressed="true"] { border-color: var(--line); color: var(--accent); background: var(--surface); box-shadow: var(--shadow); }
+    .heading-title, .stage-header, .stage-header h2, .stage-footer, .camera-tools, .stage-hint, .stage-status, .places-heading, .bead-key, .bead-key span { display: flex; align-items: center; }
+    .heading-title { flex-wrap: wrap; gap: 12px; }
+    .experiment-label {
+      padding: 5px 8px;
+      border: 1px solid var(--strong-line);
+      border-radius: 5px;
+      color: var(--muted);
+      font: 550 10px/1 ui-monospace, Consolas, monospace;
+      letter-spacing: .025em;
+    }
+    main[data-view="3d"] .dashboard {
+      grid-template-columns: minmax(0, 2fr) minmax(310px, .95fr);
+      grid-template-rows: auto 1fr;
+      gap: 16px;
+    }
+    .studio-panel { grid-row: 1 / 3; overflow: hidden; display: flex; flex-direction: column; }
+    .studio-stage {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #111d30;
+      color: #f3f7fc;
+    }
+    .stage-header, .stage-footer { justify-content: space-between; gap: 10px; padding: 15px 20px; }
+    .stage-header h2 { gap: 9px; font-size: 17px; letter-spacing: -.02em; }
+    .stage-header h2 .icon { color: #83d4d8; width: 19px; height: 19px; }
+    .stage-status { gap: 7px; color: #caddee; font: 500 11px/1 ui-monospace, monospace; }
+    .stage-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6bd1b6; }
+    .stage-viewport { position: relative; flex: 1; min-height: clamp(240px, 23vw, 300px); }
+    #abacus-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #abacus-canvas:active { cursor: grabbing; }
+    #abacus-canvas:focus-visible { outline: 2px solid #9fcdff; outline-offset: -3px; }
+    .stage-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      background: #111d30;
+    }
+    .stage-fallback > .icon { width: 32px; height: 32px; color: #83d4d8; }
+    .stage-fallback p { color: #c3d1e3; font-size: 13px; line-height: 1.5; }
+    .stage-footer { min-height: 48px; padding-block: 8px 12px; }
+    .stage-hint { gap: 7px; color: #bfd0e0; font-size: 12px; }
+    .stage-hint .icon { width: 16px; height: 16px; }
+    .camera-tools { margin-left: auto; gap: 2px; padding: 2px; border: 1px solid #405065; border-radius: 8px; }
+    .camera-tools button { display: grid; place-items: center; padding: 0; width: 34px; height: 31px; color: #e4eef6; border: 0; border-radius: 5px; background: transparent; }
+    .camera-tools button:hover:enabled { background: #304058; }
+    .camera-tools .icon { width: 16px; height: 16px; }
+    .camera-tools [id="view-reset"] { margin-left: 2px; border-left: 1px solid #405065; border-radius: 0 5px 5px 0; }
+    .places { padding: 17px 21px 18px; }
+    .places-heading { justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .places-heading h3 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -.018em; }
+    #digit-group { max-width: 100%; padding: 5px 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--strong-line); border-radius: 6px; font-family: inherit; font-size: 12px; }
+    #digit-group:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    #place-digits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #place-digits > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; background: var(--subtle); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; }
+    #place-digits dt { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.3; }
+    #place-digits dd { color: var(--ink); font: 600 18px/1.2 ui-monospace, Consolas, monospace; }
+    .bead-key { flex-wrap: wrap; gap: 6px 15px; color: var(--muted); font-size: 11px; }
+    .bead-key span { gap: 5px; }
+    .bead-key span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #e99141; }
+    .bead-key span + span::before { background: #318f9c; }
+    #abacus-description { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .place-group-field { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+    main[data-view="3d"] .display {
+      min-height: 0; padding: 20px 20px 0; gap: 9px; color: var(--ink); background: var(--surface);
+    }
+    main[data-view="3d"] .display-label { color: var(--muted); }
+    main[data-view="3d"] .display-label::before { background: var(--accent); }
+    main[data-view="3d"] .cloud-drawing { display: none; }
+    main[data-view="3d"] #count { color: var(--ink); font-size: min(49px, calc(148cqi / var(--count-length))); }
+    main[data-view="3d"] .counter-controls { padding: 16px 18px 18px; }
+    main[data-view="3d"] .actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; }
+    main[data-view="3d"] .actions .button { min-height: 38px; gap: 4px; padding: 6px; font-size: 12px; }
+    main[data-view="3d"] .actions #reset { grid-column: auto; }
+    main[data-view="3d"] .actions #reset .icon { display: none; }
+    main[data-view="3d"] .preferences { margin-top: 12px; padding-top: 10px; gap: 7px 12px; }
+    main[data-view="3d"] .step-option span { min-width: 25px; }
+    main[data-view="3d"] .step-control, main[data-view="3d"] .negative-control { gap: 5px; }
+    main[data-view="3d"] .stat-card { padding: 17px 20px; }
+    main[data-view="3d"] .stats { margin-top: 11px; }
+    main[data-view="3d"] .stat-row { padding-block: 8px; }
+    main[data-view="3d"] .stat-row:last-child { padding-bottom: 0; }
+    main[data-view="3d"] .stat-icon { width: 30px; height: 30px; border-radius: 7px; }
+    main[data-view="3d"] .stat-icon .icon { width: 16px; height: 16px; }
+    main[data-view="3d"] .stat-row dd { font-size: 24px; }
+    .scene-shortcuts { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    @media (max-width: 850px) {
+      .view-picker { margin-left: 0; }
+      main[data-view="3d"] .dashboard { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .studio-panel { grid-row: auto; }
+      main[data-view="3d"] .stats { display: flex; gap: 12px; }
+      main[data-view="3d"] .stat-row { flex: 1; align-items: flex-start; flex-direction: column; justify-content: flex-start; padding: 11px 0 0; border: 0; }
+      main[data-view="3d"] .stat-row dt { flex-direction: column; align-items: flex-start; gap: 7px; }
+      main[data-view="3d"] .stat-row dd { margin: 0; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { flex-wrap: wrap; row-gap: 9px; padding-block: 12px 10px; }
+      .view-picker { order: 3; }
+      .utilities { margin-left: auto; }
+      .topbar-inner::before { content: ""; order: 2; flex-basis: 100%; height: 0; margin-block: -5px; }
+      .stage-header, .stage-footer { padding-inline: 14px; }
+      .stage-viewport { min-height: clamp(190px, 48vw, 260px); }
+      .places { padding: 15px; }
+      #place-digits > div { padding: 8px; }
+      .heading-title { gap: 6px 9px; }
+    }
+    @media (max-width: 380px) {
+      .stage-hint { font-size: 11px; }
+      .camera-tools button { width: 29px; }
+      .bead-key { gap: 8px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::after { transition: none !important; }
     }
@@ -307,6 +448,12 @@
 </head>
 <body>
   <svg class="icon-set" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 14h18m-6-11v11"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-orbit-left" viewBox="0 0 24 24"><path d="M6 8c1.6-1 4-1.5 6-1.5 5 0 9 2.5 9 5.5s-4 5.5-9 5.5c-4.4 0-8-1.8-8.8-4.3M6 4v4.5h4.5"/></symbol>
+    <symbol id="i-orbit-right" viewBox="0 0 24 24"><path d="M18 8c-1.6-1-4-1.5-6-1.5-5 0-9 2.5-9 5.5s4 5.5 9 5.5c4.4 0 8-1.8 8.8-4.3M18 4v4.5h-4.5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2.2"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6.5 17.5a4 4 0 0 1-.6-8 6 6 0 0 1 11.5-1.1 4.6 4.6 0 1 1 .1 9.1z"/><path d="M7.5 20.5h9"/></symbol>
     <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="13" rx="2"/><path d="M9 20h6m-3-3.5V20m-3-10 2 2 4-4"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
@@ -331,6 +478,10 @@
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></span>
         <span>Cloud Counter</span><span class="version">V2.0</span>
       </div>
+      <div class="view-picker" role="group" aria-label="Counter view">
+        <button id="view-dashboard" type="button" class="view-choice" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Dashboard</button>
+        <button id="view-3d" type="button" class="view-choice" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>3D studio</button>
+      </div>
       <div class="utilities">
         <span class="save-indicator"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg><span id="storage-status" role="status">Saved on this device</span></span>
         <div class="theme-switcher" role="group" aria-label="Appearance">
@@ -343,12 +494,53 @@
 
   <main class="shell">
     <div class="page-heading">
-      <h1>Counter dashboard</h1>
+      <div class="heading-title">
+        <h1 id="page-title">Counter dashboard</h1><span class="experiment-label" id="experiment-label" hidden>Experimental</span>
+      </div>
       <button id="shortcuts-open" type="button" class="button shortcut-trigger" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
         <svg class="icon" aria-hidden="true"><use href="#i-keys"/></svg><span>Keyboard shortcuts</span>
       </button>
     </div>
     <div class="dashboard">
+      <section id="studio-panel" class="card studio-panel" aria-labelledby="studio-title" hidden>
+        <div class="studio-stage">
+          <div class="stage-header">
+            <h2 id="studio-title"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>Decimal abacus</h2>
+            <span id="webgl-status" class="stage-status" hidden>WebGL</span>
+          </div>
+          <div class="stage-viewport">
+            <canvas id="abacus-canvas" tabindex="0" role="img" aria-label="Interactive decimal abacus" aria-describedby="abacus-description camera-help"></canvas>
+            <div id="scene-fallback" class="stage-fallback" role="status" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>
+              <strong>3D view unavailable</strong>
+              <p>You can still count and read each place value below.</p>
+            </div>
+          </div>
+          <div class="stage-footer">
+            <span id="orbit-hint" class="stage-hint"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg>Drag to orbit</span>
+            <div class="camera-tools" id="camera-tools" role="group" aria-label="Camera controls">
+              <button id="rotate-left" type="button" aria-label="Orbit left" title="Orbit left"><svg class="icon" aria-hidden="true"><use href="#i-orbit-left"/></svg></button>
+              <button id="rotate-right" type="button" aria-label="Orbit right" title="Orbit right"><svg class="icon" aria-hidden="true"><use href="#i-orbit-right"/></svg></button>
+              <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+              <button id="view-reset" type="button" aria-label="Reset camera" title="Reset camera"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="places">
+          <div class="places-heading">
+            <h3>Place values</h3>
+            <label class="place-group-field" id="group-field" hidden>Group <select id="digit-group"></select></label>
+            <div class="bead-key" id="bead-key"><span>Counted</span><span>At rest</span></div>
+          </div>
+          <dl id="place-digits">
+            <div><dt>Hundreds</dt><dd>0</dd></div>
+            <div><dt>Tens</dt><dd>0</dd></div>
+            <div><dt>Ones</dt><dd>0</dd></div>
+          </dl>
+          <p id="abacus-description">Read the rails from top to bottom. Each bead on the left counts toward its place value.</p>
+        </div>
+      </section>
       <section class="card counter-card" aria-labelledby="count-label">
         <div class="display">
           <h2 id="count-label" class="display-label">Current count</h2>
@@ -410,7 +602,324 @@
       <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
       <div><dt>Close shortcuts</dt><dd><kbd>Esc</kbd></dd></div>
     </dl>
+    <p id="camera-help" class="scene-shortcuts" hidden>With the 3D scene focused, use the arrow keys to orbit, + or − to zoom, and Home to reset the camera.</p>
   </dialog>
+  <script>
+    // A decimal abacus in an orthographic WebGL scene. The frame and one reusable
+    // bead mesh are uploaded once. Camera moves and digit changes only set uniforms.
+    function createAbacusRenderer(canvas, onAvailability) {
+      const home = { yaw: 23, pitch: 15, zoom: 1 };
+      const camera = { ...home };
+      const rowHeights = [2.87, 1.88, .89];
+      const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+      let digits = [0, 0, 0];
+      let negative = false;
+      let gl, gpu, frame, drag;
+      let visible = false;
+
+      const vertexSource = `
+        attribute vec3 position, normal, color;
+        uniform vec3 offset, tint, right, up;
+        uniform mediump vec3 view;
+        uniform vec2 span;
+        varying vec3 worldPosition, worldNormal, surface;
+        void main() {
+          worldPosition = position + offset;
+          worldNormal = normal;
+          surface = color * tint;
+          vec3 p = worldPosition - vec3(0., 1.84, 0.);
+          gl_Position = vec4(dot(p, right) / span.x, dot(p, up) / span.y,
+                             -dot(p, view) / 80., 1.);
+        }
+      `;
+      const fragmentSource = `
+        precision mediump float;
+        uniform vec3 view;
+        varying vec3 worldPosition, worldNormal, surface;
+        void main() {
+          vec3 p = worldPosition;
+          if (surface.r < 0.) {
+            vec2 floor = p.xz;
+            float light = exp(-dot(floor * vec2(.17,.26), floor * vec2(.17,.26)));
+            vec2 grid = abs(fract(floor / .75 + .5) - .5);
+            float line = 1. - smoothstep(.0, .023, min(grid.x, grid.y));
+            vec3 base = mix(vec3(.058,.097,.157), vec3(.12,.20,.28), light);
+            base += vec3(.065,.11,.14) * line * exp(-length(floor) * .11);
+            // Soft contact shadow anchors the machined base to the grid.
+            vec2 d = max(abs(floor - vec2(.05,-.1)) - vec2(3.55,.41), 0.);
+            base *= 1. - .62 * exp(-dot(d,d) * 3.);
+            gl_FragColor = vec4(base, 1.);
+          } else {
+            vec3 n = normalize(worldNormal);
+            vec3 key = normalize(vec3(-.45,.82,.7));
+            float diffuse = max(dot(n, key), 0.);
+            float fill = max(dot(n, normalize(vec3(.8,.45,-.35))), 0.);
+            vec3 reflectDir = reflect(-view, n);
+            float strip = smoothstep(.57,.85,reflectDir.y)
+                        * (1. - smoothstep(.9,1.,reflectDir.y));
+            float gloss = pow(max(dot(n, normalize(key + view)), 0.), 38.);
+            float rim = pow(1. - max(dot(n,view),0.), 3.);
+            vec3 rgb = surface * (.62 + .50 * diffuse + .18 * fill);
+            rgb += vec3(.76,.91,1.) * (.20 * gloss + .10 * strip + .055 * rim);
+            gl_FragColor = vec4(rgb, 1.);
+          }
+        }
+      `;
+
+      function addQuad(mesh, points, normals, color) {
+        for (const i of [0, 1, 2, 0, 2, 3]) mesh.push(...points[i], ...normals[i], ...color);
+      }
+
+      // Mapping a box face onto its inset core rounds the edges and their normals.
+      function roundedBox(mesh, center, size, radius, color) {
+        const half = size.map(n => n / 2);
+        function sample(axis, side, u, v) {
+          const p = [0, 0, 0];
+          p[axis] = half[axis] * side;
+          p[(axis + 1) % 3] = u;
+          p[(axis + 2) % 3] = v;
+          const core = p.map((n, i) => clamp(n, -half[i] + radius, half[i] - radius));
+          const delta = p.map((n, i) => n - core[i]);
+          const length = Math.hypot(...delta);
+          const normal = delta.map(n => n / length);
+          return { p: core.map((n, i) => center[i] + n + radius * normal[i]), normal };
+        }
+        function cuts(h) { return [-h, -h + radius / 2, -h + radius, h - radius, h - radius / 2, h]; }
+        for (let axis = 0; axis < 3; axis++) {
+          const us = cuts(half[(axis + 1) % 3]), vs = cuts(half[(axis + 2) % 3]);
+          for (const side of [-1, 1]) {
+            const nodes = us.map(u => vs.map(v => sample(axis, side, u, v)));
+            for (let i = 1; i < us.length; i++) {
+              for (let j = 1; j < vs.length; j++) {
+                const quad = [nodes[i-1][j-1], nodes[i][j-1], nodes[i][j], nodes[i-1][j]];
+                addQuad(mesh, quad.map(s => s.p), quad.map(s => s.normal), color);
+              }
+            }
+          }
+        }
+      }
+
+      // Revolve a cross section around a rod, or around Z for a front-facing screw.
+      function lathe(mesh, center, profile, color, axis = "x", sides = 32) {
+        const orient = (x, y, z) => axis === "x" ? [x, y, z] : [-z, y, x];
+        const rings = profile.map(([x, radius], i) => {
+          const prev = profile[Math.max(0, i - 1)], next = profile[Math.min(profile.length - 1, i + 1)];
+          const dx = next[0] - prev[0], dr = next[1] - prev[1], length = Math.hypot(dx, dr);
+          return Array.from({ length: sides }, (_, j) => {
+            const angle = 2 * Math.PI * j / sides, c = Math.cos(angle), s = Math.sin(angle);
+            const p = orient(x, radius * c, radius * s).map((n, k) => n + center[k]);
+            return { p, normal: orient(-dr / length, dx / length * c, dx / length * s) };
+          });
+        });
+        for (let i = 1; i < rings.length; i++) {
+          for (let j = 0; j < sides; j++) {
+            const k = (j + 1) % sides;
+            const quad = [rings[i-1][j], rings[i][j], rings[i][k], rings[i-1][k]];
+            addQuad(mesh, quad.map(s => s.p), quad.map(s => s.normal), color);
+          }
+        }
+      }
+
+      function buildMeshes() {
+        const stand = [], bead = [];
+        addQuad(stand, [[-65,0,-65], [65,0,-65], [65,0,65], [-65,0,65]],
+          Array(4).fill([0,1,0]), [-1,0,0]);
+        const graphite = [.20,.27,.35], aluminum = [.60,.70,.79], dark = [.10,.14,.20];
+        roundedBox(stand, [0,.16,0], [7.68,.27,1.08], .10, graphite);
+        roundedBox(stand, [0,.31,0], [7.46,.13,.78], .05, aluminum);
+        roundedBox(stand, [0,3.52,0], [7.38,.23,.42], .085, aluminum);
+        for (const side of [-1,1]) {
+          const x = side * 3.55;
+          roundedBox(stand, [x,1.94,0], [.30,3.44,.48], .09, aluminum);
+          roundedBox(stand, [x,.09,0], [.59,.16,1.16], .06, dark);
+          for (const y of [.48,3.51]) {
+            lathe(stand, [x,y,.241], [[-.012,.067],[0,.078],[.016,.066],[.016,0]], graphite, "z", 16);
+            roundedBox(stand, [x,y,.259], [.057,.014,.007], .003, dark);
+          }
+          for (const y of rowHeights) {
+            lathe(stand, [side * 3.39,y,0],
+              [[-.055,.076],[-.044,.094],[.044,.094],[.055,.076]], graphite);
+          }
+        }
+        for (const y of rowHeights) {
+          lathe(stand, [0,y,0], [[-3.48,.037],[3.48,.037]], [.68,.75,.76]);
+        }
+        // Pinstripes on the front lip underline the nine-unit travel of a row.
+        for (let i = 0; i < 9; i++) {
+          roundedBox(stand, [-2.98 + i * .76,.315,.391], [.013,.055,.008], .003, graphite);
+        }
+        const beadProfile = [[-.175,.049],[-.175,.105],[-.161,.155],[-.107,.243],
+          [-.049,.30],[-.022,.315],[.022,.315],[.049,.30],[.107,.243],
+          [.161,.155],[.175,.105],[.175,.049]];
+        lathe(bead, [0,0,0], beadProfile, [1,1,1], "x", 36);
+        const sign = [];
+        // An enamel minus plate makes the sign readable independently of bead color.
+        roundedBox(sign, [-3.07,3.50,.252], [.78,.43,.085], .038, [.92,.52,.26]);
+        roundedBox(sign, [-3.07,3.50,.296], [.72,.37,.02], .009, [.51,.19,.08]);
+        roundedBox(sign, [-3.07,3.50,.31], [.43,.085,.014], .006, [.98,.97,.92]);
+        return [stand, bead, sign];
+      }
+
+      function initialize() {
+        let program;
+        const shaders = [], buffers = [];
+        try {
+          gl = canvas.getContext("webgl", { alpha: false, antialias: true, depth: true });
+          if (!gl || gl.isContextLost()) return false;
+          program = gl.createProgram();
+          for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+            const shader = gl.createShader(type);
+            shaders.push(shader);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+            gl.attachShader(program, shader);
+          }
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+          const attributes = ["position","normal","color"].map(name => gl.getAttribLocation(program, name));
+          const uniforms = Object.fromEntries(["offset","tint","right","up","view","span"].map(
+            name => [name, gl.getUniformLocation(program, name)]));
+          const meshes = buildMeshes().map(vertices => {
+            const buffer = gl.createBuffer();
+            buffers.push(buffer);
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+            return { buffer, size: vertices.length / 9 };
+          });
+          gpu = { program, attributes, uniforms, meshes };
+          return true;
+        } catch {
+          for (const buffer of buffers) gl.deleteBuffer(buffer);
+          if (program) gl.deleteProgram(program);
+          return false;
+        } finally {
+          for (const shader of shaders) gl.deleteShader(shader);
+        }
+      }
+
+      function draw() {
+        frame = 0;
+        if (!visible || !gpu || !canvas.clientWidth || !canvas.clientHeight) return;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        const yaw = camera.yaw * Math.PI / 180, pitch = camera.pitch * Math.PI / 180;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        // Project the frame's bounding box before fitting it to this viewport.
+        const halfWidth = 3.86 * Math.abs(cy) + .62 * Math.abs(sy);
+        const halfHeight = 1.84 * cp + sp * (3.86 * Math.abs(sy) + .62 * Math.abs(cy));
+        const aspect = width / height;
+        const span = Math.max(halfHeight, halfWidth / aspect) / (.79 * camera.zoom);
+        const { program, attributes, uniforms, meshes } = gpu;
+        gl.viewport(0, 0, width, height);
+        gl.clearColor(.058,.097,.157,1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.useProgram(program);
+        gl.uniform3f(uniforms.right, cy, 0, -sy);
+        gl.uniform3f(uniforms.up, -sy * sp, cp, -cy * sp);
+        gl.uniform3f(uniforms.view, sy * cp, sp, cy * cp);
+        gl.uniform2f(uniforms.span, span * aspect, span);
+        function bind(mesh) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+          attributes.forEach((location, i) => {
+            gl.enableVertexAttribArray(location);
+            gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 36, i * 12);
+          });
+        }
+        bind(meshes[0]);
+        gl.uniform3f(uniforms.tint, 1,1,1);
+        gl.uniform3f(uniforms.offset, 0,0,0);
+        gl.drawArrays(gl.TRIANGLES, 0, meshes[0].size);
+        if (negative) {
+          bind(meshes[2]);
+          gl.drawArrays(gl.TRIANGLES, 0, meshes[2].size);
+        }
+        bind(meshes[1]);
+        rowHeights.forEach((y, row) => {
+          for (let i = 0; i < 9; i++) {
+            const active = i < digits[row];
+            const x = active ? -3.13 + i * .395 : 3.13 - (8 - i) * .395;
+            if (active) gl.uniform3f(uniforms.tint, 1,.53,.22);
+            else gl.uniform3f(uniforms.tint, .14,.63,.68);
+            gl.uniform3f(uniforms.offset, x,y,0);
+            gl.drawArrays(gl.TRIANGLES, 0, meshes[1].size);
+          }
+        });
+      }
+
+      function invalidate() {
+        if (visible && gpu && !frame) frame = requestAnimationFrame(draw);
+      }
+      function rotate(horizontal, vertical) {
+        camera.yaw = clamp(camera.yaw + horizontal, -65, 65);
+        camera.pitch = clamp(camera.pitch + vertical, 4, 43);
+        invalidate();
+      }
+      canvas.addEventListener("pointerdown", event => {
+        if (!visible || !gpu || !event.isPrimary || event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener("pointermove", event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        rotate((drag.x - event.clientX) * .32, (event.clientY - drag.y) * .27);
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+      });
+      function endDrag(event) {
+        if (drag && event.pointerId === drag.id) drag = null;
+      }
+      canvas.addEventListener("lostpointercapture", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      canvas.addEventListener("webglcontextlost", event => {
+        event.preventDefault();
+        gpu = null;
+        drag = null;
+        onAvailability(false);
+      });
+      canvas.addEventListener("webglcontextrestored", () => {
+        if (visible) {
+          onAvailability(initialize());
+          invalidate();
+        }
+      });
+      new ResizeObserver(invalidate).observe(canvas);
+
+      return {
+        show() {
+          visible = true;
+          onAvailability(Boolean(gpu) || initialize());
+          invalidate();
+        },
+        hide() {
+          visible = false;
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+          drag = null;
+        },
+        update(nextDigits, isNegative = false) {
+          digits = nextDigits.slice();
+          negative = isNegative;
+          invalidate();
+        },
+        rotate,
+        zoom(delta) {
+          camera.zoom = clamp(camera.zoom + delta * .11, .72, 1.18);
+          invalidate();
+        },
+        reset() {
+          Object.assign(camera, home);
+          invalidate();
+        }
+      };
+    }
+  </script>
   <script>
     // A small, self-contained blueprint illustration for the counter display.
     function drawCloud(canvas) {
@@ -644,6 +1153,7 @@
       const message = storageAvailable ? "Saved on this device" : "Device storage unavailable · session only";
       if (status.textContent !== message) status.textContent = message;
       renderTheme();
+      renderStudio();
     }
 
     byId("increment").addEventListener("click", increment);
@@ -695,6 +1205,121 @@
         run();
       }
     });
+    const studioPanel = byId("studio-panel");
+    const sceneCanvas = byId("abacus-canvas");
+    const groupSelect = byId("digit-group");
+    const groupNames = ["Units", "Thousands", "Millions", "Billions", "Trillions", "Quadrillions"];
+    const placeCells = Array.from(byId("place-digits").children);
+    let abacus;
+    let selectedGroup = 0;
+
+    function renderStudio() {
+      if (studioPanel.hidden) return;
+      // Slice the decimal string directly so even the largest safe integer is exact.
+      const magnitude = String(Math.abs(state.count));
+      const groupCount = Math.ceil(magnitude.length / 3);
+      selectedGroup = Math.min(selectedGroup, groupCount - 1);
+      if (groupSelect.options.length !== groupCount) {
+        groupSelect.replaceChildren(...groupNames.slice(0, groupCount).map((name, index) => new Option(name, index)));
+      }
+      byId("group-field").hidden = groupCount === 1;
+      groupSelect.value = String(selectedGroup);
+
+      const end = magnitude.length - 3 * selectedGroup;
+      const digits = Array.from(magnitude.slice(Math.max(0, end - 3), end).padStart(3, "0"), Number);
+      const scale = groupNames[selectedGroup].toLowerCase().slice(0, -1);
+      const places = selectedGroup === 0 ? ["Hundreds", "Tens", "Ones"] : [100, 10, 1].map(n => n + " " + scale);
+      placeCells.forEach((cell, index) => {
+        cell.querySelector("dt").textContent = places[index];
+        cell.querySelector("dd").textContent = String(digits[index]);
+      });
+      const negative = state.count < 0;
+      updateStudioGuidance();
+      sceneCanvas.setAttribute("aria-label", "Decimal abacus for " + numbers.format(state.count) + ". "
+        + places.map((place, i) => place + ": " + digits[i]).join(", ") + ".");
+      abacus.update(digits, negative);
+    }
+
+    function updateStudioGuidance() {
+      const available = byId("scene-fallback").hidden;
+      const sign = state.count < 0 ? "The place values show the magnitude of this negative count." : "";
+      const instructions = available ? "Read the rails from top to bottom. Each bead on the left counts toward its place value." : "";
+      const description = byId("abacus-description");
+      description.textContent = [sign, instructions].filter(Boolean).join(" ");
+      description.hidden = !description.textContent;
+    }
+
+    function showRendererStatus(available) {
+      byId("webgl-status").hidden = !available;
+      byId("orbit-hint").hidden = !available;
+      byId("camera-tools").hidden = !available;
+      byId("scene-fallback").hidden = available;
+      byId("bead-key").hidden = !available;
+      byId("camera-help").hidden = !available || studioPanel.hidden;
+      updateStudioGuidance();
+      sceneCanvas.tabIndex = available ? 0 : -1;
+      sceneCanvas.setAttribute("aria-hidden", String(!available));
+    }
+
+    function setView(studio) {
+      const view = studio ? "3d" : "dashboard";
+      document.querySelector("main").dataset.view = view;
+      byId("view-dashboard").setAttribute("aria-pressed", String(!studio));
+      byId("view-3d").setAttribute("aria-pressed", String(studio));
+      byId("page-title").textContent = studio ? "Visualization studio" : "Counter dashboard";
+      byId("experiment-label").hidden = !studio;
+      byId("camera-help").hidden = !studio;
+      studioPanel.hidden = !studio;
+      if (studio) {
+        abacus ??= createAbacusRenderer(sceneCanvas, showRendererStatus);
+        renderStudio();
+        abacus.show();
+      } else {
+        abacus?.hide();
+      }
+    }
+
+    function navigateView(studio) {
+      if (studio === !studioPanel.hidden) return;
+      const url = new URL(location.href);
+      if (studio) url.searchParams.set("view", "3d");
+      else url.searchParams.delete("view");
+      try {
+        history.pushState(null, "", url);
+      } catch {
+        // Browsers may restrict history changes when a standalone file is opened.
+      }
+      setView(studio);
+    }
+
+    byId("view-dashboard").addEventListener("click", () => navigateView(false));
+    byId("view-3d").addEventListener("click", () => navigateView(true));
+    groupSelect.addEventListener("change", () => {
+      selectedGroup = Number(groupSelect.value);
+      renderStudio();
+    });
+    byId("rotate-left").addEventListener("click", () => abacus.rotate(-12, 0));
+    byId("rotate-right").addEventListener("click", () => abacus.rotate(12, 0));
+    byId("zoom-out").addEventListener("click", () => abacus.zoom(-1));
+    byId("zoom-in").addEventListener("click", () => abacus.zoom(1));
+    byId("view-reset").addEventListener("click", () => abacus.reset());
+    const cameraKeys = new Map([
+      ["ArrowLeft", () => abacus.rotate(-12, 0)], ["ArrowRight", () => abacus.rotate(12, 0)],
+      ["ArrowUp", () => abacus.rotate(0, 8)], ["ArrowDown", () => abacus.rotate(0, -8)],
+      ["+", () => abacus.zoom(1)], ["-", () => abacus.zoom(-1)], ["Home", () => abacus.reset()]
+    ]);
+    sceneCanvas.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      const move = cameraKeys.get(event.key);
+      if (move) {
+        event.preventDefault();
+        move();
+      }
+    });
+    function viewFromUrl() { setView(new URL(location.href).searchParams.get("view") === "3d"); }
+    window.addEventListener("popstate", viewFromUrl);
+    viewFromUrl();
+
     render();
   </script>
 </body>
