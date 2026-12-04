@@ -3,84 +3,699 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Counter</title>
+  <meta name="color-scheme" content="light dark">
+  <title>Cloud Counter V2</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      padding: 24px;
-      display: grid;
-      place-items: center;
-      color: #202b25;
-      background: #f6f6f0;
-      font-family: "Inter", system-ui, sans-serif;
-    }
-    main {
-      width: min(100%, 32rem);
-      text-align: center;
-    }
-    h1 { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.05em; }
-    output {
-      display: block;
-      margin: 20px 0 34px;
-      font-size: clamp(5rem, 17vw, 10rem);
-      line-height: 1.2;
-      font-weight: 500;
+    :root {
+      color-scheme: light;
+      --page: #f5f7fb;
+      --surface: #fff;
+      --subtle: #f5f7fb;
+      --hover: #edf1f8;
+      --ink: #172337;
+      --muted: #546278;
+      --line: #dce2ea;
+      --strong-line: #c7d0de;
+      --accent: #2057d9;
+      --accent-soft: #eaf0ff;
+      --positive: #217450;
+      --positive-soft: #e5f4ec;
+      --low: #7751a8;
+      --low-soft: #f1ebfa;
+      --focus: #306df0;
+      --shadow: 0 2px 5px rgb(22 35 57 / .04);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       font-variant-numeric: tabular-nums;
-      overflow-wrap: anywhere;
     }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      padding-top: 24px;
-      border-top: 1px solid #cbcec5;
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111823;
+      --surface: #1a2432;
+      --subtle: #202d3e;
+      --hover: #2a384c;
+      --ink: #eff4ff;
+      --muted: #afbdd1;
+      --line: #334155;
+      --strong-line: #485970;
+      --accent: #92b5ff;
+      --accent-soft: #283d61;
+      --positive: #8bd9ae;
+      --positive-soft: #213f37;
+      --low: #d1b0ef;
+      --low-soft: #383047;
+      --focus: #9dc4ff;
+      --shadow: none;
     }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); }
+    button, input { font: inherit; }
     button {
-      min-height: 48px;
-      padding: 0 18px;
-      background: transparent;
       color: inherit;
-      border: 1px solid #a9b0a5;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #e5e8de; }
-    #increment { background: #224f39; color: white; border-color: #224f39; }
-    #increment:hover { background: #183e2c; }
-    button:focus-visible { outline: 3px solid #246a9b; outline-offset: 3px; }
-    @media (max-width: 440px) {
-      .controls { gap: 8px; }
-      button { padding: 0 10px; font-size: .9rem; }
+    button:hover:enabled { background: var(--hover); }
+    button:disabled { cursor: default; color: var(--muted); background: var(--subtle); }
+    button:focus-visible, input:focus-visible + span, #activity-list:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    button, .step-option span, .switch-track {
+      transition: background-color .15s, border-color .15s;
+    }
+    h1, h2, p, dl, dd, fieldset { margin: 0; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .icon-set { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon, .activity-icon svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .shell { width: min(1112px, calc(100% - 80px)); margin-inline: auto; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar-inner, .brand, .utilities, .theme-switcher, .save-indicator,
+    .button, .step-control, .negative-control, .card-heading, .theme-button,
+    .stat-row, .stat-row dt, .activity-icon, .history-empty, .dialog-head {
+      display: flex;
+      align-items: center;
+    }
+    .topbar-inner { justify-content: space-between; min-height: 72px; gap: 16px; }
+    .brand { gap: 11px; font-weight: 700; font-size: 19px; letter-spacing: -.055em; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      color: white;
+      border-radius: 11px;
+      background: #2459d5;
+    }
+    .brand-mark .icon { width: 26px; height: 26px; stroke-width: 1.6; }
+    .version {
+      margin-left: 1px;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--muted);
+      font: 600 10px/1 ui-monospace, monospace;
+      letter-spacing: .035em;
+    }
+    .utilities { gap: 21px; }
+    .save-indicator { gap: 7px; font-size: 12px; color: var(--muted); }
+    .save-indicator .icon { width: 15px; height: 15px; }
+    .theme-switcher {
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--subtle);
+    }
+    .theme-button { justify-content: center; width: 33px; height: 29px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); }
+    .theme-button .icon { width: 16px; height: 16px; }
+    .theme-button[aria-pressed="true"] { color: var(--accent); background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+    main { padding-block: 41px 48px; }
+    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+    h1 { font-size: clamp(30px, 3.25vw, 43px); line-height: 1.13; letter-spacing: -.06em; font-weight: 650; }
+    h2 { font-size: 19px; line-height: 1.25; font-weight: 650; letter-spacing: -.035em; }
+    .button { justify-content: center; gap: 8px; padding: 10px 15px; min-height: 39px; font-size: 13px; }
+    .button .icon { width: 16px; height: 16px; }
+    .button:disabled { opacity: .68; }
+    .shortcut-trigger { color: var(--muted); background: transparent; border-color: var(--strong-line); }
+    .dashboard { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(250px, 1fr); gap: 20px; }
+    .card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+    .counter-card { overflow: hidden; }
+    .display {
+      isolation: isolate;
+      position: relative;
+      overflow: hidden;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 27px 29px;
+      color: #fff;
+      background-color: #214fcb;
+      background-image: linear-gradient(to right, rgb(166 202 255 / .10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(166 202 255 / .10) 1px, transparent 1px),
+        linear-gradient(110deg, #224fcb, #2458d9 67%, #2d60dd);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      background-position: -1px -1px;
+    }
+    .display { container-type: inline-size; }
+    .display-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #edf3ff;
+      font: 600 11px/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+    }
+    .display-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #acf1d5; }
+    #count {
+      width: fit-content;
+      max-width: 100%;
+      color: white;
+      font: 500 clamp(72px, 7.5vw, 104px)/.98 Inter, "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.07em;
+      overflow-wrap: anywhere;
+    }
+    .display:has(#count[data-long]) #count { font-size: min(60px, calc(146cqi / var(--count-length))); }
+    .display:has(#count[data-long]) canvas { opacity: .16; }
+    .cloud-drawing { position: absolute; z-index: -1; right: 2.7%; top: 4%; height: 92%; width: 42%; object-fit: contain; pointer-events: none; }
+    .counter-controls { padding: 20px 23px; }
+    .actions { display: flex; gap: 10px; }
+    .actions .button { min-height: 44px; font-size: 14px; }
+    .actions .icon { width: 17px; height: 17px; }
+    .actions .change { flex: 1; }
+    .actions #increment { background: #2457d6; border-color: #2457d6; color: white; }
+    .actions #increment:hover:enabled { background: #1847bd; border-color: #1847bd; }
+    .actions #reset { padding-inline: 17px; color: var(--muted); }
+    .preferences { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 10px; }
+    .step-control { gap: 9px; min-width: 0; border: 0; padding: 0; }
+    .control-label, .negative-control { font-size: 12px; font-weight: 550; color: var(--muted); }
+    .steps { display: inline-flex; align-items: center; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); }
+    .step-option, .negative-control { position: relative; cursor: pointer; }
+    .step-option input, .negative-control input {
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      clip-path: none;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .step-option span { display: grid; place-items: center; min-width: 34px; min-height: 26px; padding-inline: 5px; border: 1px solid transparent; border-radius: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .step-option input:checked + span { background: var(--surface); color: var(--accent); border-color: var(--line); box-shadow: var(--shadow); }
+    .step-option:hover span { color: var(--accent); }
+    .negative-control { gap: 8px; min-height: 32px; }
+    .switch-track { width: 31px; height: 18px; border-radius: 10px; background: var(--muted); position: relative; }
+    .switch-track::after { content: ""; position: absolute; inset: 3px auto auto 3px; width: 12px; height: 12px; background: white; border-radius: 50%; transition: transform .15s; }
+    #allow-negative:checked + .switch-track { background: #2457d6; }
+    #allow-negative:checked + .switch-track::after { transform: translateX(13px); }
+    .stat-card { padding: 23px; display: flex; flex-direction: column; }
+    .card-heading { gap: 10px; }
+    .card-heading > .icon { color: var(--muted); width: 19px; height: 19px; }
+    .stats { display: grid; grid-template-rows: repeat(3, 1fr); flex: 1; margin-top: 20px; border-top: 1px solid var(--line); }
+    .stat-row { justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-block: 15px; border-bottom: 1px solid var(--line); }
+    .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .stat-row dt { gap: 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .stat-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
+    .stat-row:nth-child(2) .stat-icon { color: var(--positive); background: var(--positive-soft); }
+    .stat-row:nth-child(3) .stat-icon { color: var(--low); background: var(--low-soft); }
+    .stat-row dd { max-width: 100%; margin-left: auto; font-size: 32px; font-weight: 600; letter-spacing: -.05em; overflow-wrap: anywhere; }
+    .history { margin-top: 20px; overflow: hidden; }
+    .history-head, .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .history-head { padding: 17px 23px; border-bottom: 1px solid var(--line); }
+    .history-head button { min-height: 34px; padding: 6px 11px; }
+    .history-empty { flex-direction: column; text-align: center; padding: 22px 14px 25px; }
+    .empty-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; color: var(--muted); background: var(--subtle); border: 1px solid var(--line); }
+    .history-empty strong { margin-block: 9px 4px; font-size: 14px; }
+    .history-empty p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    #activity-list { list-style: none; padding: 0 23px; margin: 0; max-height: 22rem; overflow: auto; }
+    #activity-list:focus-visible { outline-offset: -3px; }
+    .activity-row { display: flex; align-items: center; gap: 12px; padding-block: 12px; font-size: 14px; }
+    .activity-row + .activity-row { border-top: 1px solid var(--line); }
+    .activity-icon { justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 9px; color: var(--accent); background: var(--accent-soft); }
+    .activity-icon svg { width: 17px; height: 17px; }
+    .activity-row[data-action="increment"] .activity-icon { color: var(--positive); background: var(--positive-soft); }
+    .activity-row[data-action="decrement"] .activity-icon { color: var(--low); background: var(--low-soft); }
+    .activity-transition strong { color: var(--ink); }
+    .activity-detail { display: grid; gap: 3px; }
+    .activity-detail strong { font-weight: 600; }
+    .activity-detail time { font-size: 12px; color: var(--muted); }
+    .activity-transition { margin-left: auto; text-align: right; font: 500 13px/1.5 ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; }
+    dialog { width: min(380px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 16px; padding: 23px; color: var(--ink); background: var(--surface); box-shadow: 0 12px 42px #0003; }
+    dialog::backdrop { background: rgb(13 25 46 / .46); }
+    .dialog-head { margin-bottom: 14px; }
+    .close-button { display: grid; place-items: center; width: 34px; height: 34px; }
+    .shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    kbd { display: inline-block; min-width: 25px; padding: 3px 6px; border: 1px solid var(--strong-line); border-bottom-width: 2px; border-radius: 5px; text-align: center; background: var(--subtle); color: var(--muted); font: 600 12px/1.3 ui-monospace, monospace; }
+    @media (max-width: 920px) {
+      .shell { width: min(100% - 48px, 1112px); }
+      .dashboard { grid-template-columns: minmax(0, 1.7fr) minmax(235px, 1fr); gap: 14px; }
+      .stat-card, .counter-controls { padding: 18px; }
+      .actions { gap: 7px; }
+      .actions .button, .actions #reset { padding-inline: 10px; }
+    }
+    @media (max-width: 730px) {
+      .shell { width: calc(100% - 32px); }
+      .dashboard { grid-template-columns: 1fr; }
+      .topbar-inner { min-height: 62px; }
+      main { padding-block: 27px 32px; }
+      .page-heading { margin-bottom: 19px; }
+      .display { min-height: 178px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; margin-top: 14px; }
+      .stat-row, .stat-row:last-child { flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 13px 7px 0 0; border: 0; }
+      .stat-row dt { flex-direction: column; align-items: flex-start; gap: 7px; }
+      .stat-icon { width: 30px; height: 30px; border-radius: 8px; }
+      .stat-icon .icon { width: 16px; height: 16px; }
+      .stat-row dd { font-size: 26px; margin: 0; }
+      .history { margin-top: 14px; }
+    }
+    @media (max-width: 540px) {
+      .brand { font-size: 17px; gap: 8px; }
+      .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+      .brand-mark .icon { width: 23px; height: 23px; }
+      .utilities { gap: 8px; }
+      .save-indicator { position: absolute; bottom: 19px; left: 16px; }
+      body { position: relative; padding-bottom: 29px; }
+      .shortcut-trigger { width: 40px; min-height: 40px; padding: 0; }
+      .shortcut-trigger span { display: none; }
+      .display { padding: 22px; min-height: 165px; }
+      .counter-controls, .stat-card { padding: 16px; }
+      .actions .button { gap: 4px; font-size: 13px; }
+      .actions #reset { padding-inline: 9px; }
+      .step-control { gap: 6px; }
+      .step-option span { min-width: 27px; }
+      .preferences { gap: 8px; margin-top: 14px; padding-top: 12px; }
+      .negative-control { gap: 5px; }
+      .history-head { padding: 14px 16px; }
+      #activity-list { padding-inline: 16px; }
+    }
+    @media (max-width: 380px) {
+      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .actions #reset { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Counter</h1>
-    <output id="count" aria-label="Current count" aria-live="polite">0</output>
-    <div class="controls">
-      <button id="decrement" type="button">Decrement</button>
-      <button id="reset" type="button">Reset</button>
-      <button id="increment" type="button">Increment</button>
+  <svg class="icon-set" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6.5 17.5a4 4 0 0 1-.6-8 6 6 0 0 1 11.5-1.1 4.6 4.6 0 1 1 .1 9.1z"/><path d="M7.5 20.5h9"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="13" rx="2"/><path d="M9 20h6m-3-3.5V20m-3-10 2 2 4-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.4A8.9 8.9 0 0 1 9.6 3.5a9 9 0 1 0 10.9 10.9z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.7 10a8.5 8.5 0 1 1 .8 7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5l-5 5 5 5m-4-5h10a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15v-4m5 4V6m5 9V9"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-10m-6 0h6v6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 10m-6 0h6v-6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9A9 9 0 1 1 3 14m9-7v5l3 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h8M9 18h5"/><circle cx="4" cy="6" r=".7"/><circle cx="4" cy="12" r=".7"/><circle cx="4" cy="18" r=".7"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+        <span>Cloud Counter</span><span class="version">V2.0</span>
+      </div>
+      <div class="utilities">
+        <span class="save-indicator"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg><span id="storage-status" role="status">Saved on this device</span></span>
+        <div class="theme-switcher" role="group" aria-label="Appearance">
+          <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+          <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div>
+      </div>
     </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-heading">
+      <h1>Counter dashboard</h1>
+      <button id="shortcuts-open" type="button" class="button shortcut-trigger" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
+        <svg class="icon" aria-hidden="true"><use href="#i-keys"/></svg><span>Keyboard shortcuts</span>
+      </button>
+    </div>
+    <div class="dashboard">
+      <section class="card counter-card" aria-labelledby="count-label">
+        <div class="display">
+          <h2 id="count-label" class="display-label">Current count</h2>
+          <output id="count" aria-labelledby="count-label" aria-live="polite" aria-atomic="true">0</output>
+          <canvas id="cloud-drawing" class="cloud-drawing" width="750" height="480" aria-hidden="true"></canvas>
+        </div>
+        <div class="counter-controls">
+          <div class="actions">
+            <button id="increment" type="button" class="button change"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Increment</button>
+            <button id="decrement" type="button" class="button change"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>Decrement</button>
+            <button id="reset" type="button" class="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+          </div>
+          <div class="preferences">
+            <fieldset class="step-control">
+              <legend class="visually-hidden">Step size</legend><span class="control-label" aria-hidden="true">Step size</span>
+              <span class="steps">
+                <label class="step-option"><input class="visually-hidden" type="radio" name="step" value="1" checked><span>1</span></label>
+                <label class="step-option"><input class="visually-hidden" type="radio" name="step" value="5"><span>5</span></label>
+                <label class="step-option"><input class="visually-hidden" type="radio" name="step" value="10"><span>10</span></label>
+                <label class="step-option"><input class="visually-hidden" type="radio" name="step" value="100"><span>100</span></label>
+              </span>
+            </fieldset>
+            <label class="negative-control"><input id="allow-negative" class="visually-hidden" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>Allow negatives</label>
+          </div>
+        </div>
+      </section>
+      <section class="card stat-card" aria-labelledby="stats-heading">
+        <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-stats"/></svg><h2 id="stats-heading">Statistics</h2></div>
+        <dl class="stats">
+          <div class="stat-row"><dt><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></span>Total operations</dt><dd id="total-operations">0</dd></div>
+          <div class="stat-row"><dt><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></span>Highest count</dt><dd id="highest-count">0</dd></div>
+          <div class="stat-row"><dt><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span>Lowest count</dt><dd id="lowest-count">0</dd></div>
+        </dl>
+      </section>
+    </div>
+    <section class="card history" aria-labelledby="history-heading">
+      <div class="history-head">
+        <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><h2 id="history-heading">Activity history</h2></div>
+        <button id="undo" type="button" class="button" title="Undo last change (Z)"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+      </div>
+      <div id="history-empty" class="history-empty">
+        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+        <strong>No activity yet</strong><p>Increment the counter to record your first change.</p>
+      </div>
+      <ol id="activity-list" tabindex="0" aria-label="Recent activity, newest first"></ol>
+    </section>
   </main>
+
+  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-heading">
+    <div class="dialog-head">
+      <h2 id="shortcuts-heading">Keyboard shortcuts</h2>
+      <button id="shortcuts-close" type="button" class="close-button" aria-label="Close shortcuts" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <dl class="shortcut-list">
+      <div><dt>Increment</dt><dd><kbd>↑</kbd> or <kbd>+</kbd></dd></div>
+      <div><dt>Decrement</dt><dd><kbd>↓</kbd> or <kbd>−</kbd></dd></div>
+      <div><dt>Reset</dt><dd><kbd>R</kbd></dd></div>
+      <div><dt>Undo</dt><dd><kbd>Z</kbd></dd></div>
+      <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
+      <div><dt>Close shortcuts</dt><dd><kbd>Esc</kbd></dd></div>
+    </dl>
+  </dialog>
   <script>
-    const display = document.getElementById("count");
-    let count = 0;
-    function setCount(value) {
-      count = value;
-      display.value = String(count);
+    // A small, self-contained blueprint illustration for the counter display.
+    function drawCloud(canvas) {
+      const pen = canvas.getContext("2d");
+      if (!pen) return;
+      pen.scale(3, 3);
+      pen.lineCap = "round";
+      pen.lineJoin = "round";
+      function strokeLine(x1, y1, x2, y2) {
+        pen.beginPath();
+        pen.moveTo(x1, y1);
+        pen.lineTo(x2, y2);
+        pen.stroke();
+      }
+      const cloud = new Path2D("M66 110 C53 110 43 101 43 88 C43 76 51 67 63 65 C65 48 78 38 94 39 C103 22 125 19 140 30 C147 35 153 44 155 52 C166 46 181 49 188 59 C208 58 220 70 220 86 C220 99 209 110 195 110 Z");
+      pen.strokeStyle = "rgba(193, 223, 255, .55)";
+      pen.lineWidth = .7;
+      pen.setLineDash([2, 4]);
+      strokeLine(28, 22, 28, 139);
+      strokeLine(224, 31, 224, 140);
+      strokeLine(11, 126, 238, 126);
+      strokeLine(102, 9, 102, 138);
+      pen.setLineDash([]);
+      for (const [x, y] of [[28, 41], [224, 30], [28, 126], [224, 126]]) {
+        strokeLine(x - 3, y, x + 3, y);
+        strokeLine(x, y - 3, x, y + 3);
+      }
+      // Offset contours give the cloud a shallow extruded edge.
+      for (let layer = 5; layer >= 0; layer--) {
+        pen.save();
+        pen.translate(-layer * 2.3, layer * 2.2);
+        pen.fillStyle = layer === 0 ? "rgba(115, 172, 255, .14)" : "#2759d3";
+        pen.strokeStyle = layer === 0 ? "#d0e4ff" : "rgba(163, 203, 255, .72)";
+        pen.lineWidth = layer === 0 ? 1.6 : .8;
+        pen.fill(cloud);
+        pen.stroke(cloud);
+        pen.restore();
+      }
+      pen.strokeStyle = "rgba(200, 228, 255, .77)";
+      pen.lineWidth = .7;
+      strokeLine(32, 138, 218, 138);
+      strokeLine(32, 135, 32, 141);
+      strokeLine(218, 135, 218, 141);
     }
-    document.getElementById("increment").addEventListener("click", () => setCount(count + 1));
-    document.getElementById("decrement").addEventListener("click", () => setCount(count - 1));
-    document.getElementById("reset").addEventListener("click", () => setCount(0));
+    drawCloud(document.getElementById("cloud-drawing"));
+
+    const storageKey = "cloud-counter-v2";
+    const historyLimit = 100;
+    const steps = [1, 5, 10, 100];
+    const actions = {
+      increment: { label: "Increment", icon: "plus" },
+      decrement: { label: "Decrement", icon: "minus" },
+      reset: { label: "Reset", icon: "reset" },
+      limit: { label: "Negative limit applied", icon: "reset" },
+      undo: { label: "Undo", icon: "undo" }
+    };
+
+    const byId = id => document.getElementById(id);
+    const stepInputs = document.querySelectorAll('input[name="step"]');
+    const themeButtons = document.querySelectorAll("[data-theme-choice]");
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const dialog = byId("shortcuts-dialog");
+    const historyList = byId("activity-list");
+    const numbers = new Intl.NumberFormat();
+    const times = new Intl.DateTimeFormat(undefined, {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+    let storageAvailable = true;
+
+    function initialState() {
+      return {
+        count: 0, step: 1, allowNegative: false, theme: null,
+        totalOperations: 0, highest: 0, lowest: 0, history: [], undoStack: []
+      };
+    }
+
+    function validEntry(entry) {
+      return entry && Object.hasOwn(actions, entry.kind)
+        && Number.isSafeInteger(entry.before) && Number.isSafeInteger(entry.after)
+        && Number.isSafeInteger(entry.at) && !Number.isNaN(new Date(entry.at).getTime());
+    }
+
+    function validState(saved) {
+      return saved && steps.includes(saved.step) && typeof saved.allowNegative === "boolean"
+        && [null, "light", "dark"].includes(saved.theme)
+        && Number.isSafeInteger(saved.count) && (saved.allowNegative || saved.count >= 0)
+        && Number.isSafeInteger(saved.totalOperations) && saved.totalOperations >= 0
+        && Number.isSafeInteger(saved.highest) && saved.highest >= Math.max(0, saved.count)
+        && Number.isSafeInteger(saved.lowest) && saved.lowest <= Math.min(0, saved.count)
+        && Array.isArray(saved.history) && saved.history.length <= historyLimit
+        && saved.history.every(validEntry)
+        && Array.isArray(saved.undoStack) && saved.undoStack.length <= historyLimit
+        && saved.undoStack.every(Number.isSafeInteger);
+    }
+
+    function load() {
+      let raw;
+      try {
+        raw = localStorage.getItem(storageKey);
+      } catch {
+        storageAvailable = false;
+      }
+      if (raw) {
+        try {
+          const saved = JSON.parse(raw);
+          if (validState(saved)) return saved;
+        } catch {
+          // A malformed local snapshot should still leave the counter usable.
+        }
+      }
+      return initialState();
+    }
+
+    let state = load();
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        storageAvailable = true;
+      } catch {
+        storageAvailable = false;
+      }
+      render();
+    }
+
+    function allowedCount(count) {
+      return state.allowNegative ? count : Math.max(0, count);
+    }
+
+    function undoIndex() {
+      // A previous negative value may now be equivalent to zero under the current limit.
+      for (let i = state.undoStack.length - 1; i >= 0; i--) {
+        if (allowedCount(state.undoStack[i]) !== state.count) return i;
+      }
+      return -1;
+    }
+
+    function record(kind, next) {
+      const before = state.count;
+      if (next === before || !Number.isSafeInteger(next)) return;
+      if (kind !== "undo") {
+        state.undoStack.push(before);
+        if (state.undoStack.length > historyLimit) state.undoStack.shift();
+      }
+      state.count = next;
+      state.totalOperations += 1;
+      state.highest = Math.max(state.highest, next);
+      state.lowest = Math.min(state.lowest, next);
+      state.history.unshift({ kind, before, after: next, at: Date.now() });
+      if (state.history.length > historyLimit) state.history.pop();
+      save();
+    }
+
+    function increment() { record("increment", state.count + state.step); }
+    function decrement() { record("decrement", allowedCount(state.count - state.step)); }
+    function reset() { record("reset", 0); }
+    function undo() {
+      const index = undoIndex();
+      if (index < 0) return;
+      const target = allowedCount(state.undoStack[index]);
+      state.undoStack.length = index;
+      record("undo", target);
+    }
+
+    function activityRow(entry) {
+      const action = actions[entry.kind];
+      const row = document.createElement("li");
+      row.className = "activity-row";
+      row.dataset.action = entry.kind;
+
+      const icon = document.createElement("span");
+      icon.className = "activity-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS(svg.namespaceURI, "use");
+      use.setAttribute("href", "#i-" + action.icon);
+      svg.append(use);
+      icon.append(svg);
+
+      const detail = document.createElement("span");
+      detail.className = "activity-detail";
+      const label = document.createElement("strong");
+      label.textContent = action.label;
+      const time = document.createElement("time");
+      const date = new Date(entry.at);
+      time.dateTime = date.toISOString();
+      time.textContent = times.format(date);
+      time.title = date.toLocaleString();
+      detail.append(label, time);
+
+      const transition = document.createElement("span");
+      transition.className = "activity-transition";
+      const before = document.createElement("span");
+      before.textContent = numbers.format(entry.before);
+      const arrow = document.createElement("span");
+      arrow.textContent = " → ";
+      const after = document.createElement("strong");
+      after.textContent = numbers.format(entry.after);
+      transition.append(before, arrow, after);
+      row.append(icon, detail, transition);
+      return row;
+    }
+
+    function renderTheme() {
+      const theme = state.theme ?? (systemTheme.matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      for (const button of themeButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+      }
+    }
+
+    function render() {
+      const count = byId("count");
+      count.value = numbers.format(state.count);
+      count.toggleAttribute("data-long", count.value.length > 6);
+      count.style.setProperty("--count-length", String(count.value.length));
+      byId("total-operations").textContent = numbers.format(state.totalOperations);
+      byId("highest-count").textContent = numbers.format(state.highest);
+      byId("lowest-count").textContent = numbers.format(state.lowest);
+      byId("increment").disabled = !Number.isSafeInteger(state.count + state.step);
+      const previous = allowedCount(state.count - state.step);
+      byId("decrement").disabled = previous === state.count || !Number.isSafeInteger(previous);
+      byId("reset").disabled = state.count === 0;
+      byId("undo").disabled = undoIndex() < 0;
+      byId("allow-negative").checked = state.allowNegative;
+      for (const input of stepInputs) input.checked = Number(input.value) === state.step;
+      byId("history-empty").hidden = state.history.length > 0;
+      historyList.hidden = state.history.length === 0;
+      historyList.replaceChildren(...state.history.map(activityRow));
+      const status = byId("storage-status");
+      const message = storageAvailable ? "Saved on this device" : "Device storage unavailable · session only";
+      if (status.textContent !== message) status.textContent = message;
+      renderTheme();
+    }
+
+    byId("increment").addEventListener("click", increment);
+    byId("decrement").addEventListener("click", decrement);
+    byId("reset").addEventListener("click", reset);
+    byId("undo").addEventListener("click", undo);
+    byId("allow-negative").addEventListener("change", event => {
+      state.allowNegative = event.currentTarget.checked;
+      if (!state.allowNegative && state.count < 0) record("limit", 0);
+      else save();
+    });
+    for (const input of stepInputs) {
+      input.addEventListener("change", () => {
+        state.step = Number(input.value);
+        save();
+      });
+    }
+    for (const button of themeButtons) {
+      button.addEventListener("click", () => {
+        state.theme = button.dataset.themeChoice;
+        save();
+      });
+    }
+    systemTheme.addEventListener("change", renderTheme);
+    window.addEventListener("storage", event => {
+      if (event.key === storageKey || event.key === null) {
+        state = load();
+        render();
+      }
+    });
+
+    function openShortcuts() { dialog.showModal(); }
+    byId("shortcuts-open").addEventListener("click", openShortcuts);
+    byId("shortcuts-close").addEventListener("click", () => dialog.close());
+    const shortcuts = new Map([
+      ["ArrowUp", increment], ["+", increment], ["ArrowDown", decrement], ["-", decrement],
+      ["r", reset], ["z", undo], ["?", openShortcuts]
+    ]);
+    document.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey
+          || event.isComposing || dialog.open || (event.shiftKey && !["+", "?"].includes(event.key))) return;
+      const target = event.target;
+      if (target.isContentEditable || target.closest('textarea, select, input:not([type="checkbox"]):not([type="radio"])')) return;
+      if (event.key.startsWith("Arrow")
+          && (target.matches('input[type="radio"]') || historyList.contains(target))) return;
+      const run = shortcuts.get(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+      if (run) {
+        event.preventDefault();
+        run();
+      }
+    });
+    render();
   </script>
 </body>
 </html>
