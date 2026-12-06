@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Cloud Counter has moved</title>
+</head>
+<body>
+  <main>
+    <h1>Cloud Counter has moved</h1>
+    <p>Continue to the <a id="dashboard" href="https://cloud-counter-pink.vercel.app/">dashboard</a> or the <a id="studio" href="https://cloud-counter-pink.vercel.app/?view=3d">3D abacus</a>.</p>
+  </main>
+  <script>
+    const view = new URLSearchParams(location.search).get('view');
+    location.replace(document.getElementById(view === '3d' ? 'studio' : 'dashboard').href);
+  </script>
+</body>
+</html>
