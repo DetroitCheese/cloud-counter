@@ -123,6 +123,15 @@
     .utilities { gap: 21px; }
     .save-indicator { gap: 7px; font-size: 12px; color: var(--muted); }
     .save-indicator .icon { width: 15px; height: 15px; }
+    .refresh-button { padding: 5px; display: grid; place-items: center; color: var(--muted); }
+    .access-panel { padding: 24px; margin-bottom: 20px; }
+    .access-panel p { margin-top: 8px; color: var(--muted); line-height: 1.5; }
+    .access-panel form { margin-top: 17px; }
+    .access-panel label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .access-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .access-controls input { width: min(100%, 28ch); color: var(--ink); background: var(--page); border: 1px solid var(--strong-line); border-radius: 8px; padding: 8px 10px; }
+    .access-controls input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    #retry-sync { margin-top: 12px; }
     .theme-switcher {
       padding: 3px;
       gap: 2px;
@@ -483,7 +492,7 @@
         <button id="view-3d" type="button" class="view-choice" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>3D studio</button>
       </div>
       <div class="utilities">
-        <span class="save-indicator"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg><span id="storage-status" role="status">Saved on this device</span></span>
+        <span class="save-indicator"><span id="storage-status" role="status">Connecting…</span><button class="refresh-button" type="button" id="refresh-counter" aria-label="Refresh shared counter" title="Refresh shared counter" disabled><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button></span>
         <div class="theme-switcher" role="group" aria-label="Appearance">
           <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
           <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -501,7 +510,19 @@
         <svg class="icon" aria-hidden="true"><use href="#i-keys"/></svg><span>Keyboard shortcuts</span>
       </button>
     </div>
-    <div class="dashboard">
+    <section id="access-panel" class="card access-panel" aria-labelledby="access-heading">
+      <h2 id="access-heading">Shared counter</h2>
+      <p id="access-message" role="status">Loading the latest count…</p>
+      <form id="access-form" hidden>
+        <label for="access-key">Access key</label>
+        <div class="access-controls">
+          <input type="password" id="access-key" required autocomplete="current-password" aria-describedby="access-message">
+          <button type="submit" id="unlock" class="button">Unlock counter</button>
+        </div>
+      </form>
+      <button type="button" id="retry-sync" class="button" hidden>Try again</button>
+    </section>
+    <div class="dashboard" id="counter-panels" hidden>
       <section id="studio-panel" class="card studio-panel" aria-labelledby="studio-title" hidden>
         <div class="studio-stage">
           <div class="stage-header">
@@ -549,7 +570,7 @@
         </div>
         <div class="counter-controls">
           <div class="actions">
-            <button id="increment" type="button" class="button change"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Increment</button>
+            <button id="increment" type="button" class="button change" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Increment</button>
             <button id="decrement" type="button" class="button change"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>Decrement</button>
             <button id="reset" type="button" class="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
           </div>
@@ -576,7 +597,7 @@
         </dl>
       </section>
     </div>
-    <section class="card history" aria-labelledby="history-heading">
+    <section class="card history" id="counter-history" aria-labelledby="history-heading" hidden>
       <div class="history-head">
         <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><h2 id="history-heading">Activity history</h2></div>
         <button id="undo" type="button" class="button" title="Undo last change (Z)"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
@@ -966,7 +987,7 @@
     }
     drawCloud(document.getElementById("cloud-drawing"));
 
-    const storageKey = "cloud-counter-v2";
+    const preferenceKey = "cloud-counter-preferences";
     const historyLimit = 100;
     const steps = [1, 5, 10, 100];
     const actions = {
@@ -987,11 +1008,10 @@
     const times = new Intl.DateTimeFormat(undefined, {
       month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
     });
-    let storageAvailable = true;
 
     function initialState() {
       return {
-        count: 0, step: 1, allowNegative: false, theme: null,
+        count: 0, allowNegative: false, revision: -1,
         totalOperations: 0, highest: 0, lowest: 0, history: [], undoStack: []
       };
     }
@@ -1003,8 +1023,8 @@
     }
 
     function validState(saved) {
-      return saved && steps.includes(saved.step) && typeof saved.allowNegative === "boolean"
-        && [null, "light", "dark"].includes(saved.theme)
+      return saved && typeof saved.allowNegative === "boolean"
+        && Number.isSafeInteger(saved.revision) && saved.revision >= 0
         && Number.isSafeInteger(saved.count) && (saved.allowNegative || saved.count >= 0)
         && Number.isSafeInteger(saved.totalOperations) && saved.totalOperations >= 0
         && Number.isSafeInteger(saved.highest) && saved.highest >= Math.max(0, saved.count)
@@ -1015,34 +1035,112 @@
         && saved.undoStack.every(Number.isSafeInteger);
     }
 
-    function load() {
-      let raw;
+    function loadPreferences() {
+      let saved;
       try {
-        raw = localStorage.getItem(storageKey);
-      } catch {
-        storageAvailable = false;
-      }
-      if (raw) {
-        try {
-          const saved = JSON.parse(raw);
-          if (validState(saved)) return saved;
-        } catch {
-          // A malformed local snapshot should still leave the counter usable.
-        }
-      }
-      return initialState();
+        // Use only device preferences from an older local-only counter.
+        saved = JSON.parse(localStorage.getItem(preferenceKey) ?? localStorage.getItem("cloud-counter-v2"));
+      } catch { /* Preferences are optional when storage is unavailable. */ }
+      return {
+        step: steps.includes(saved?.step) ? saved.step : 1,
+        theme: ["light", "dark"].includes(saved?.theme) ? saved.theme : null
+      };
     }
 
-    let state = load();
+    let preferences = loadPreferences();
+    let state = initialState();
+    let connection = "loading";
+    let feedback = "";
+    let reading = false, writing = false, unlocking = false;
+    let readVersion = 0;
+    let pendingCommand = null;
 
-    function save() {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(state));
-        storageAvailable = true;
-      } catch {
-        storageAvailable = false;
-      }
+    function savePreferences() {
+      try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); }
+      catch { /* Continue using the chosen preferences for this session. */ }
       render();
+    }
+
+    async function request(body) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const options = { credentials: "same-origin", cache: "no-store", signal: controller.signal };
+        if (body) Object.assign(options, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const response = await fetch("/api/counter", options);
+        if (!response.ok) throw Object.assign(new Error("Request failed"), { status: response.status });
+        return await response.json();
+      } finally { clearTimeout(timeout); }
+    }
+
+    function acceptState(snapshot) {
+      if (!validState(snapshot)) throw new Error("Invalid counter response");
+      const first = state.revision < 0;
+      if (snapshot.revision >= state.revision) state = snapshot;
+      connection = "ready";
+      feedback = "";
+      if (first) viewFromUrl();
+    }
+
+    function requireKey() {
+      pendingCommand = null;
+      state = initialState();
+      connection = "locked";
+      feedback = "Enter the shared access key to view and change the counter.";
+      setView(false);
+    }
+
+    async function refresh() {
+      if (reading || writing || unlocking || pendingCommand) return;
+      const version = ++readVersion;
+      reading = true;
+      render();
+      try {
+        const snapshot = await request();
+        if (version === readVersion) acceptState(snapshot);
+      } catch (error) {
+        if (version !== readVersion) return;
+        if (error.status === 401) requireKey();
+        else {
+          connection = "error";
+          feedback = state.revision < 0 ? "Couldn’t load the counter. Check your connection and try again."
+            : "Couldn’t refresh. The last confirmed count is shown. Reconnect before making changes.";
+        }
+      } finally {
+        if (version === readVersion) { reading = false; render(); }
+      }
+    }
+
+    async function sendCommand(command) {
+      if (writing || unlocking || state.revision < 0) return;
+      // Ignore a refresh that was already in flight when the user made this change.
+      ++readVersion;
+      reading = false;
+      writing = true;
+      pendingCommand = command;
+      render();
+      try {
+        acceptState(await request(command));
+        pendingCommand = null;
+      } catch (error) {
+        if (error.status === 401) requireKey();
+        else {
+          connection = "error";
+          if (error.status >= 400 && error.status < 500 && error.status !== 429 && error.status !== 408) {
+            pendingCommand = null;
+            feedback = "The change was declined. Refresh the counter to continue.";
+          } else {
+            feedback = "Couldn’t confirm this change. Retry to check and apply it once.";
+          }
+        }
+      } finally { writing = false; render(); }
+    }
+
+    function change(action, details = {}) {
+      if (connection !== "ready" || writing || pendingCommand) return;
+      return sendCommand({ action, ...details, requestId: crypto.randomUUID() });
     }
 
     function allowedCount(count) {
@@ -1057,32 +1155,10 @@
       return -1;
     }
 
-    function record(kind, next) {
-      const before = state.count;
-      if (next === before || !Number.isSafeInteger(next)) return;
-      if (kind !== "undo") {
-        state.undoStack.push(before);
-        if (state.undoStack.length > historyLimit) state.undoStack.shift();
-      }
-      state.count = next;
-      state.totalOperations += 1;
-      state.highest = Math.max(state.highest, next);
-      state.lowest = Math.min(state.lowest, next);
-      state.history.unshift({ kind, before, after: next, at: Date.now() });
-      if (state.history.length > historyLimit) state.history.pop();
-      save();
-    }
-
-    function increment() { record("increment", state.count + state.step); }
-    function decrement() { record("decrement", allowedCount(state.count - state.step)); }
-    function reset() { record("reset", 0); }
-    function undo() {
-      const index = undoIndex();
-      if (index < 0) return;
-      const target = allowedCount(state.undoStack[index]);
-      state.undoStack.length = index;
-      record("undo", target);
-    }
+    function increment() { if (!byId("increment").disabled) change("increment", { step: preferences.step }); }
+    function decrement() { if (!byId("decrement").disabled) change("decrement", { step: preferences.step }); }
+    function reset() { if (!byId("reset").disabled) change("reset"); }
+    function undo() { if (!byId("undo").disabled) change("undo"); }
 
     function activityRow(entry) {
       const action = actions[entry.kind];
@@ -1124,7 +1200,7 @@
     }
 
     function renderTheme() {
-      const theme = state.theme ?? (systemTheme.matches ? "dark" : "light");
+      const theme = preferences.theme ?? (systemTheme.matches ? "dark" : "light");
       document.documentElement.dataset.theme = theme;
       for (const button of themeButtons) {
         button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
@@ -1132,6 +1208,22 @@
     }
 
     function render() {
+      const loaded = state.revision >= 0;
+      const blocked = connection !== "ready" || writing;
+      byId("access-panel").hidden = connection === "ready";
+      byId("access-heading").textContent = connection === "locked" ? "Unlock the shared counter"
+        : connection === "error" ? "Connection problem" : "Shared counter";
+      const message = feedback || "Loading the latest count…";
+      if (byId("access-message").textContent !== message) byId("access-message").textContent = message;
+      byId("access-form").hidden = connection !== "locked";
+      byId("unlock").disabled = unlocking;
+      byId("retry-sync").hidden = connection !== "error";
+      byId("retry-sync").disabled = reading || writing;
+      byId("retry-sync").textContent = pendingCommand ? "Retry change" : "Try again";
+      byId("refresh-counter").disabled = reading || writing || unlocking || !!pendingCommand;
+      byId("counter-panels").hidden = byId("counter-history").hidden = !loaded;
+      byId("view-3d").disabled = byId("view-dashboard").disabled = !loaded;
+      byId("shortcuts-open").disabled = !loaded;
       const count = byId("count");
       count.value = numbers.format(state.count);
       count.toggleAttribute("data-long", count.value.length > 6);
@@ -1139,19 +1231,21 @@
       byId("total-operations").textContent = numbers.format(state.totalOperations);
       byId("highest-count").textContent = numbers.format(state.highest);
       byId("lowest-count").textContent = numbers.format(state.lowest);
-      byId("increment").disabled = !Number.isSafeInteger(state.count + state.step);
-      const previous = allowedCount(state.count - state.step);
-      byId("decrement").disabled = previous === state.count || !Number.isSafeInteger(previous);
-      byId("reset").disabled = state.count === 0;
-      byId("undo").disabled = undoIndex() < 0;
+      byId("increment").disabled = blocked || !Number.isSafeInteger(state.count + preferences.step);
+      const previous = allowedCount(state.count - preferences.step);
+      byId("decrement").disabled = blocked || previous === state.count || !Number.isSafeInteger(previous);
+      byId("reset").disabled = blocked || state.count === 0;
+      byId("undo").disabled = blocked || undoIndex() < 0;
+      byId("allow-negative").disabled = blocked;
       byId("allow-negative").checked = state.allowNegative;
-      for (const input of stepInputs) input.checked = Number(input.value) === state.step;
+      for (const input of stepInputs) input.checked = Number(input.value) === preferences.step;
       byId("history-empty").hidden = state.history.length > 0;
       historyList.hidden = state.history.length === 0;
       historyList.replaceChildren(...state.history.map(activityRow));
       const status = byId("storage-status");
-      const message = storageAvailable ? "Saved on this device" : "Device storage unavailable · session only";
-      if (status.textContent !== message) status.textContent = message;
+      const label = writing ? "Saving…" : unlocking ? "Unlocking…" : reading ? "Refreshing…"
+        : ({ ready: "Shared counter synced", error: "Sync unavailable", locked: "Private counter", loading: "Connecting…" })[connection];
+      if (status.textContent !== label) status.textContent = label;
       renderTheme();
       renderStudio();
     }
@@ -1161,29 +1255,57 @@
     byId("reset").addEventListener("click", reset);
     byId("undo").addEventListener("click", undo);
     byId("allow-negative").addEventListener("change", event => {
-      state.allowNegative = event.currentTarget.checked;
-      if (!state.allowNegative && state.count < 0) record("limit", 0);
-      else save();
+      change("allowNegative", { value: event.currentTarget.checked });
     });
     for (const input of stepInputs) {
       input.addEventListener("change", () => {
-        state.step = Number(input.value);
-        save();
+        preferences.step = Number(input.value);
+        savePreferences();
       });
     }
     for (const button of themeButtons) {
       button.addEventListener("click", () => {
-        state.theme = button.dataset.themeChoice;
-        save();
+        preferences.theme = button.dataset.themeChoice;
+        savePreferences();
       });
     }
     systemTheme.addEventListener("change", renderTheme);
     window.addEventListener("storage", event => {
-      if (event.key === storageKey || event.key === null) {
-        state = load();
+      if (event.key === preferenceKey || event.key === null) {
+        preferences = loadPreferences();
         render();
       }
     });
+    byId("refresh-counter").addEventListener("click", refresh);
+    byId("retry-sync").addEventListener("click", () => pendingCommand ? sendCommand(pendingCommand) : refresh());
+    byId("access-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (unlocking || connection !== "locked") return;
+      ++readVersion;
+      reading = false;
+      unlocking = true;
+      const input = byId("access-key");
+      const key = input.value;
+      input.value = "";
+      render();
+      try {
+        await request({ action: "unlock", key });
+        connection = "loading";
+        feedback = "";
+      } catch (error) {
+        feedback = error.status === 401 ? "Couldn’t unlock the counter. Check the access key and try again."
+          : "Couldn’t unlock the counter. Please try again.";
+        input.focus();
+      } finally { unlocking = false; render(); }
+      if (connection === "loading") await refresh();
+    });
+    function refreshWhenVisible() {
+      if (!document.hidden && connection !== "locked") refresh();
+    }
+    window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener("online", refreshWhenVisible);
+    window.addEventListener("pageshow", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     function openShortcuts() { dialog.showModal(); }
     byId("shortcuts-open").addEventListener("click", openShortcuts);
@@ -1193,7 +1315,7 @@
       ["r", reset], ["z", undo], ["?", openShortcuts]
     ]);
     document.addEventListener("keydown", event => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey
+      if (state.revision < 0 || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey
           || event.isComposing || dialog.open || (event.shiftKey && !["+", "?"].includes(event.key))) return;
       const target = event.target;
       if (target.isContentEditable || target.closest('textarea, select, input:not([type="checkbox"]):not([type="radio"])')) return;
@@ -1316,11 +1438,10 @@
         move();
       }
     });
-    function viewFromUrl() { setView(new URL(location.href).searchParams.get("view") === "3d"); }
+    function viewFromUrl() { setView(state.revision >= 0 && new URL(location.href).searchParams.get("view") === "3d"); }
     window.addEventListener("popstate", viewFromUrl);
     viewFromUrl();
-
-    render();
+    refresh();
   </script>
 </body>
 </html>
